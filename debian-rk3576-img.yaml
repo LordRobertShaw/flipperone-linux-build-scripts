@@ -110,6 +110,17 @@ actions:
       mkdir -p "$IMAGEMNTDIR/var/log/journal"
       chattr +C "$IMAGEMNTDIR/var/log/journal"
 
+  # U-Boot can't read inline-zstd .dtbo overlays, so the DT drop-in dir must be
+  # compression=none for later drop-ins to inherit it. Set before @Minimal_stock so
+  # every profile snapshot carries it via COW.
+  - action: run
+    description: Ship /etc/kernel/dtbo uncompressed for U-Boot overlay reads
+    chroot: false
+    command: |
+      set -eu
+      mkdir -p "$IMAGEMNTDIR/etc/kernel/dtbo"
+      btrfs property set "$IMAGEMNTDIR/etc/kernel/dtbo" compression none
+
   - action: overlay
     description: Copy Linux kernel packages into the target
     source: {{ $kerneldir }}
