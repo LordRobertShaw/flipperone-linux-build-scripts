@@ -362,6 +362,10 @@ flipper_write_entry() {
     OVERLAY_DIR="$DTB_DIR/$VENDOR"
     # pin the root's own entry-token so a later runtime apt install in it lands in the same band
     mkdir -p "$_snap/etc/kernel" && printf '%s\n' "$ENTRY_TOKEN" > "$_snap/etc/kernel/entry-token"
+    # drop any stale entry for this same root+version first (re-running create-profile on an existing
+    # profile can land a different sort band as the parent chain deepens), so we refresh in place
+    # instead of leaving a duplicate.
+    remove_entries "$_name" "$KERNEL_VERSION"
     emit_entry "$(printf '%s' "$_name" | tr -d '@')" "rootflags=subvol=$_name" "" ""
     echo "flipper-bls: wrote entry for $_name (kernel $KERNEL_VERSION, token $ENTRY_TOKEN)"
 }
